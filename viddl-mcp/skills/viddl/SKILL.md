@@ -24,7 +24,8 @@ description: 多平台视频/图集下载与博主分析（抖音、TikTok、小
 
 - 用户给的链接原样传入，不要自己改写短链或剥离分享文本，工具会解析。
 - 批量任务返回 `job_id` 后，用 `get_job_status` 跟进进度，完成后汇总成功/失败数量与保存目录；不要高频轮询。
-- 完成后告诉用户文件保存位置（默认 `~/Downloads/viddl`，批量归档在 `{output_dir}/{平台}/UID{作者}_{昵称}_发布作品/`）。
+- **保存目录由你决定**：`download` / `download_user` / `download_collection` 都接受 `output_dir`。用户说了保存位置（"存到桌面""放进 ~/project/素材"），或当前任务有明确的工作目录时，传绝对路径或 `~` 开头的路径；文件会直接存入该目录（不再套 `single/` 或 `{平台}/UID…` 子目录），目录不存在会自动创建。相对路径会被拒绝。用户没提保存位置时省略 `output_dir`，走默认目录 `~/Downloads/viddl` 与归档结构（单条在 `single/`，批量在 `{平台}/UID{作者}_{昵称}_发布作品/`）。
+- 完成后以工具返回的 `output_dir` 告诉用户文件保存位置（批量任务以 `get_job_status` 返回的 `output_dir` 为准）。
 - 小红书、YouTube、视频号暂不支持账号批量下载，改为让用户提供多条单条链接交给 `download`。
 
 ## 常见问题
@@ -34,4 +35,4 @@ description: 多平台视频/图集下载与博主分析（抖音、TikTok、小
 - **视频号提示“元宝登录态无效或已过期”**：元宝 Cookie 过期。让用户在 `~/.config/viddl-mcp/config.toml` 的 `[wechat] yuanbao_cookie` 更新，或用环境变量 `VIDDL_COOKIE_YUANBAO`；获取方式见 README 视频号章节。改完需 `/mcp` 重连。
 - **TikTok / YouTube 访问失败**：需要代理，在配置 `[tiktok] proxy` / `[youtube] proxy` 填写，如 `http://127.0.0.1:7890`。
 - **YouTube 提示缺少依赖**：`brew install yt-dlp ffmpeg`。
-- **改下载目录**：配置文件里设置 `output_dir`。配置模板见仓库 `config.example.toml`。
+- **改下载目录**：单次下载直接传 `output_dir` 参数；要改默认目录才去配置文件设置 `output_dir`（配置模板见仓库 `config.example.toml`）。
